@@ -1,0 +1,385 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSwap — Trade skills. Not money.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a08; --ink:#12100c; --cream:#f2e8d5; --dim:#a89c87;
+  --amber:#ff7a2a; --green:#7ed88e; --line:rgba(242,232,213,.12);
+  --serif:'Fraunces',Georgia,serif; --sans:'Manrope',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;background:#000}
+body{background:#000;color:var(--cream);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#c{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;opacity:0;transition:opacity .8s;z-index:0}
+#c.on{opacity:1}
+#scrim{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.12) 30%,rgba(0,0,0,.12) 70%,rgba(0,0,0,.6) 100%);z-index:1}
+.sec{position:relative;z-index:2;padding:110px 24px}
+.wrap{max-width:1120px;margin:0 auto}
+.kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);font-weight:800;display:flex;align-items:center;gap:10px}
+.kick::before{content:"";width:26px;height:2px;background:var(--amber)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.01em;margin:16px 0}
+h2 em{font-style:italic;color:var(--amber)}
+.sub{color:var(--dim);font-size:17px;line-height:1.7;max-width:520px;margin-top:14px}
+/* HERO */
+#hero{position:relative;min-height:100vh;overflow:hidden}
+#herocopy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 24px 40px}
+#herocopy .wrap{position:relative}
+.eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);font-weight:800;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,8vw,92px);line-height:.98;letter-spacing:-.02em;margin:18px 0 20px}
+h1 em{font-style:italic;color:var(--amber)}
+.tag{font-size:clamp(16px,2vw,19px);color:#ddd3bd;max-width:460px;line-height:1.6}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.btn{font-family:var(--sans);font-weight:700;font-size:15px;border:none;cursor:pointer;padding:16px 30px;border-radius:999px;transition:transform .2s,box-shadow .2s}
+.btn-p{background:var(--amber);color:#1a0d02;box-shadow:0 10px 30px -8px rgba(255,122,42,.55)}
+.btn-p:hover{transform:translateY(-2px)}
+.btn-g{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.btn-g:hover{border-color:var(--cream)}
+.trust{display:flex;flex-wrap:wrap;gap:26px;margin-top:34px;color:var(--dim);font-size:13.5px}
+.trust b{color:var(--cream);font-weight:700;display:block;font-size:18px;font-family:var(--serif)}
+/* SECTIONS common */
+.grid{display:grid;gap:22px}
+.steps{grid-template-columns:repeat(3,1fr)}
+.card{background:rgba(15,13,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:34px 30px;position:relative;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,122,42,.5)}
+.card .num{font-family:var(--serif);font-style:italic;color:var(--amber);font-size:34px;opacity:.9}
+.card h3{font-family:var(--serif);font-weight:500;font-size:24px;margin:16px 0 10px}
+.card p{color:var(--dim);font-size:15px;line-height:1.65}
+.card .swap{padding:12px 16px;border:1px dashed rgba(242,232,213,.25);border-radius:12px;margin-top:18px;font-size:13.5px;color:#d8cdb6}
+/* ecosystem */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0}
+.chip{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--cream)}
+.chip.on{background:var(--cream);color:#1a140a;border-color:var(--cream)}
+.eco{grid-template-columns:repeat(4,1fr)}
+.eco .card{display:flex;flex-direction:column;gap:10px;padding:26px}
+.eco .ico{font-size:30px}
+.eco .cat{font-weight:800;font-size:16px}
+.eco .ex{font-size:13px;color:var(--dim);line-height:1.5}
+.live{display:inline-block;font-size:11px;font-weight:800;color:var(--green);letter-spacing:.05em}
+.live::before{content:"●";margin-right:5px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* dual */
+.dual{grid-template-columns:1fr 1fr;position:relative}
+.dual .card{border-radius:20px}
+.teach{background:linear-gradient(160deg,rgba(32,23,16,.72),rgba(15,13,10,.55))}
+.grow{background:linear-gradient(160deg,rgba(12,31,18,.72),rgba(15,13,10,.55))}
+.dual .flip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--amber);color:#1a0d02;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:2;box-shadow:0 0 0 8px rgba(11,10,8,.8)}
+.toggle{margin:26px 0 8px;display:inline-flex;background:rgba(15,13,10,.6);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:4px}
+.toggle button{font-family:var(--sans);font-weight:700;font-size:13px;padding:9px 20px;border:none;background:transparent;color:var(--dim);border-radius:999px;cursor:pointer;transition:.2s}
+.toggle button.on{background:var(--cream);color:#1a140a}
+/* match */
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:center;margin-top:40px}
+.mp{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:34px;background:rgba(15,13,10,.62);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px}
+.av{width:78px;height:78px;border-radius:50%;background:linear-gradient(140deg,var(--amber),#ffb56b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#1a0d02}
+.av.g{background:linear-gradient(140deg,var(--green),#b8f5c2);color:#06230d}
+.mp .nm{font-weight:800}
+.mp .sk{color:var(--dim);font-size:14px}
+.mp .want{margin-top:14px;font-size:12.5px;color:var(--amber);font-weight:700;background:rgba(255,122,42,.12);padding:8px 14px;border-radius:999px}
+.badge{font-size:13px;font-weight:800;color:var(--green);background:rgba(126,216,142,.12);padding:10px 18px;border-radius:999px;text-align:center;white-space:nowrap}
+.badge i{font-style:normal;font-size:11px;color:var(--dim);font-weight:600;display:block;margin-top:3px}
+/* feed */
+.marquee{overflow:hidden;margin:44px 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mtrack{display:flex;gap:16px;width:max-content;animation:slide 38s linear infinite}
+.marquee:hover .mtrack{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.feed{background:rgba(15,13,10,.62);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px;white-space:nowrap;width:340px}
+.feed .t{font-size:11px;color:var(--dim)}
+.feed .msg{font-size:13.5px;color:#e4d9c2;margin-top:3px}
+.quotes{grid-template-columns:repeat(3,1fr)}
+.quotes .card p{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.5;color:#e9dfca}
+.quotes .who{margin-top:20px;font-size:13px;color:var(--dim)}
+.quotes .who b{color:var(--cream)}
+/* impact */
+.stats{grid-template-columns:repeat(4,1fr);margin-top:46px}
+.stat{text-align:center;padding:40px 16px;background:rgba(15,13,10,.62);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px}
+.stat .n{font-family:var(--serif);font-size:clamp(40px,5vw,60px);color:var(--amber);line-height:1}
+.stat .n span{font-size:.5em;color:var(--cream)}
+.stat .l{color:var(--dim);font-size:13.5px;margin-top:12px}
+/* final */
+#final{text-align:center;padding:160px 24px;position:relative;overflow:hidden}
+#final::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(255,122,42,.22),transparent 65%);pointer-events:none}
+#final .kick{justify-content:center}
+#final h2{margin-left:auto;margin-right:auto}
+#final .sub{margin-left:auto;margin-right:auto}
+.micro{margin-top:22px;font-size:13px;color:var(--dim);letter-spacing:.08em}
+@media(max-width:880px){
+  .steps,.eco,.quotes,.stats,.dual{grid-template-columns:1fr}
+  .dual .flip{display:none}
+  .match{grid-template-columns:1fr}
+  .mp{width:100%}
+  .trust{gap:18px}
+}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="c"></canvas>
+  <div id="scrim"></div>
+  <div id="herocopy">
+    <div class="wrap">
+      <div class="eyebrow">The peer-to-peer learning network</div>
+      <h1>Trade skills.<br>Not <em>money.</em></h1>
+      <p class="tag">Swap what you know for what you want to learn. No courses, no fees, no gatekeepers — just people trading knowledge directly.</p>
+      <div class="cta-row">
+        <button class="btn btn-p">Find your first skill swap</button>
+        <button class="btn btn-g">See how it works</button>
+      </div>
+      <div class="trust">
+        <div><b>27,000+</b>swaps completed</div>
+        <div><b>148</b>countries</div>
+        <div><b>45 min</b>avg. to first match</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="kick reveal">How it works</div>
+    <h2 class="reveal">Three steps.<br>Zero <em>dollars.</em></h2>
+    <p class="sub reveal">You already know more than you think. SkillSwap just connects the dots.</p>
+    <div class="grid steps" style="margin-top:48px">
+      <div class="card reveal"><div class="num">01</div><h3>Share what you know</h3><p>List the skills you can teach — anything from Figma to fermentation.</p><div class="swap">"I can teach: UI design, Figma, ice-cream science"</div></div>
+      <div class="card reveal"><div class="num">02</div><h3>Name what you want</h3><p>Say what you'd like to learn and meet someone who wants your skill.</p><div class="swap">"I want to learn: copywriting, storytelling, SEO"</div></div>
+      <div class="card reveal"><div class="num">03</div><h3>Trade 1-on-1</h3><p>Learn from each other on your own terms. Time in, knowledge out.</p><div class="swap">"Friday 18:00 · 45 min · you teach, I teach"</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section class="sec" id="eco">
+  <div class="wrap">
+    <div class="kick reveal">The ecosystem</div>
+    <h2 class="reveal">A marketplace <em>of minds.</em></h2>
+    <p class="sub reveal">From code to calligraphy, any skill can meet its match.</p>
+    <div class="chips reveal" id="chips">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="design">Design</button>
+      <button class="chip" data-f="code">Code</button>
+      <button class="chip" data-f="arts">Arts</button>
+      <button class="chip" data-f="life">Life skills</button>
+      <button class="chip" data-f="lang">Languages</button>
+    </div>
+    <div class="grid eco" id="ecoGrid">
+      <div class="card reveal" data-c="design"><span class="ico">🎨</span><span class="cat">Design</span><span class="ex">UI design ⇄ copywriting</span><span class="live">swap in progress</span></div>
+      <div class="card reveal" data-c="code"><span class="ico">💻</span><span class="cat">Code</span><span class="ex">React ⇄ marketing</span><span class="live">swap in progress</span></div>
+      <div class="card reveal" data-c="arts"><span class="ico">🎸</span><span class="cat">Arts</span><span class="ex">guitar ⇄ Spanish</span></div>
+      <div class="card reveal" data-c="life"><span class="ico">📊</span><span class="cat">Business</span><span class="ex">bookkeeping ⇄ public speaking</span></div>
+      <div class="card reveal" data-c="life"><span class="ico">🍳</span><span class="cat">Life skills</span><span class="ex">cooking ⇄ budgeting</span></div>
+      <div class="card reveal" data-c="life"><span class="ico">🏋️</span><span class="cat">Wellness</span><span class="ex">yoga ⇄ nutrition</span></div>
+      <div class="card reveal" data-c="code"><span class="ico">🎬</span><span class="cat">Media</span><span class="ex">video editing ⇄ SEO</span></div>
+      <div class="card reveal" data-c="lang"><span class="ico">🇫🇷</span><span class="cat">Languages</span><span class="ex">French ⇄ Python</span><span class="live">swap in progress</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DUAL -->
+<section class="sec" id="dual">
+  <div class="wrap">
+    <div class="kick reveal">Everyone is both</div>
+    <h2 class="reveal">Teach what you know.<br>Learn what you <em>want.</em></h2>
+    <p class="sub reveal">You don't need a certificate to teach. You just need to be one lesson ahead of someone else — and honest about where you still want to grow.</p>
+    <div class="toggle reveal" style="margin-top:34px">
+      <button class="on" id="t1">I'm a Teacher</button>
+      <button id="t2">I'm a Learner</button>
+    </div>
+    <div class="grid dual" style="margin-top:18px">
+      <div class="card teach reveal" id="teachCard">
+        <div class="num">Give</div><h3>What you can give</h3><p>Your skill, your pace, your proof. Teaching once makes you understand it twice.</p>
+        <div class="swap">"I design interfaces that feel obvious."</div>
+      </div>
+      <div class="flip">⇄</div>
+      <div class="card grow reveal" id="growCard">
+        <div class="num">Grow</div><h3>What you want to grow</h3><p>Your curiosity, your goals, your future. Learning once opens doors forever.</p>
+        <div class="swap">"I write words that move people to act."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATCH -->
+<section class="sec" id="match">
+  <div class="wrap">
+    <div class="kick reveal">Discovery</div>
+    <h2 class="reveal">Find the exact swap <em>for you.</em></h2>
+    <p class="sub reveal">SkillSwap reads your skills and your goals, then surfaces the people whose needs match your strengths — and whose strengths match your needs.</p>
+    <div class="match">
+      <div class="mp reveal">
+        <div class="av">A</div>
+        <div class="nm">Alessia</div>
+        <div class="sk">UI design · teaches</div>
+        <div class="want">Wants copywriting</div>
+      </div>
+      <div class="badge reveal">98% match<i>skill compatibility</i></div>
+      <div class="mp reveal">
+        <div class="av g">J</div>
+        <div class="nm">Jonah</div>
+        <div class="sk">Copywriting · teaches</div>
+        <div class="want">Wants UI design</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:30px" class="reveal">
+      <button class="btn btn-p">Start a swap</button>
+    </div>
+  </div>
+</section>
+
+<!-- FEED -->
+<section class="sec" id="feed">
+  <div class="wrap">
+    <div class="kick reveal">Community</div>
+    <h2 class="reveal">Happening <em>right now.</em></h2>
+    <p class="sub reveal">Every minute, somewhere in the world, someone is trading a skill they know for one they don't.</p>
+  </div>
+  <div class="marquee">
+    <div class="mtrack" id="mtrack"></div>
+  </div>
+  <div class="wrap" style="margin-top:60px">
+    <div class="grid quotes">
+      <div class="card reveal"><p>"I got the copywriting I needed for my portfolio — and taught my first student how to design a button."</p><div class="who"><b>Sofia</b> · Designer</div></div>
+      <div class="card reveal"><p>"Three months ago I couldn't ship code. Today I traded React for marketing and shipped my first app."</p><div class="who"><b>Amir</b> · Developer</div></div>
+      <div class="card reveal"><p>"SkillSwap turned my hobby into confidence. I teach guitar, and I'm learning Portuguese."</p><div class="who"><b>Lena</b> · Teacher</div></div>
+    </div>
+    <div class="trust" style="justify-content:center;margin-top:46px">
+      <div><b>4.9/5</b>average exchange rating</div>
+      <div><b>92%</b>complete their swap</div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="sec" id="impact">
+  <div class="wrap">
+    <div class="kick reveal">Impact</div>
+    <h2 class="reveal">A global barter system <em>for knowledge.</em></h2>
+    <p class="sub reveal">When learning becomes exchange, it stops being a product and starts being a movement.</p>
+    <div class="grid stats">
+      <div class="stat reveal"><div class="n"><span class="cnt" data-to="27000">0</span><span>+</span></div><div class="l">skill swaps completed</div></div>
+      <div class="stat reveal"><div class="n"><span class="cnt" data-to="148">0</span></div><div class="l">countries learning together</div></div>
+      <div class="stat reveal"><div class="n"><span class="cnt" data-to="41">0</span></div><div class="l">hours of shared time every day</div></div>
+      <div class="stat reveal"><div class="n">$0</div><div class="l">paid to middlemen, ever</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="sec" id="final">
+  <div class="kick reveal">Your move</div>
+  <h2 class="reveal">Your next skill is<br>one <em>swap</em> away.</h2>
+  <p class="sub reveal">Somewhere right now, someone wants exactly what you know. And they're ready to teach you something in return. Be the person they find.</p>
+  <div class="cta-row reveal" style="justify-content:center;margin-top:40px">
+    <button class="btn btn-p">Start your first swap</button>
+  </div>
+  <div class="micro">Free forever. Fair always.</div>
+</section>
+
+<script>
+/* ---------- HERO SCRUB ---------- */
+(function(){
+  var N=288, srcs=[];
+  for(var i=1;i<=N;i++){srcs.push('ezgif-frame-'+('00'+i).slice(-3)+'.jpg');}
+  var c=document.getElementById('c'), ctx=c.getContext('2d');
+  var imgs=[], loaded=0, ready=false, last=-1, prog=0, cur=0;
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    c.width=window.innerWidth*dpr; c.height=window.innerHeight*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0); last=-1;
+  }
+  function cover(im){
+    var vw=window.innerWidth, vh=window.innerHeight;
+    var s=Math.max(vw/im.width, vh/im.height);
+    var dw=im.width*s, dh=im.height*s;
+    ctx.drawImage(im,(vw-dw)/2,(vh-dh)/2,dw,dh);
+  }
+  function render(){
+    var p=prog*(N-1), a=Math.floor(p), b=Math.min(a+1,N-1), bl=p-a;
+    if(a!==last){ctx.clearRect(0,0,window.innerWidth,window.innerHeight);last=a;}
+    var A=imgs[a]; if(!A)return;
+    cover(A);
+    if(bl>.001&&imgs[b]){ctx.globalAlpha=bl;cover(imgs[b]);ctx.globalAlpha=1;}
+  }
+  var track=Math.max(1,window.innerHeight*4);
+  function tick(){
+    var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+    var sc=window.scrollY;
+    prog=Math.min(1,Math.max(0,sc/max));
+    cur+=(prog-cur)*0.12;
+    if(Math.abs(prog-cur)<.0004)cur=prog;
+    render(cur); requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize',resize);
+  resize();
+  var first=false;
+  function onL(){loaded++;if(!first){first=true;c.classList.add('on');}if(loaded>=N&&!ready){ready=true;cur=prog=0;render();}}
+  function onE(){loaded++;if(loaded>=N&&!ready){ready=true;render();}}
+  for(var j=0;j<N;j++){var im=new Image();im.onload=onL;im.onerror=onE;im.src=srcs[j];imgs[j]=im;}
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    imgs[N-1].onload=function(){c.classList.add('on');cover(imgs[N-1]);};
+  }else{tick();}
+})();
+
+/* ---------- REVEAL ---------- */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+/* ---------- CHIPS ---------- */
+var chips=document.querySelectorAll('#chips .chip');
+chips.forEach(function(ch){ch.addEventListener('click',function(){
+  chips.forEach(function(x){x.classList.remove('on')});ch.classList.add('on');
+  var f=ch.dataset.f;
+  document.querySelectorAll('#ecoGrid .card').forEach(function(cd){
+    cd.style.display=(f==='all'||cd.dataset.c===f)?'':'none';
+  });
+});});
+
+/* ---------- DUAL TOGGLE ---------- */
+var t1=document.getElementById('t1'),t2=document.getElementById('t2');
+function setTeach(v){
+  t1.classList.toggle('on',v);t2.classList.toggle('on',!v);
+  document.getElementById('teachCard').style.borderColor=v?'rgba(255,122,42,.7)':'var(--line)';
+  document.getElementById('growCard').style.borderColor=v?'var(--line)':'rgba(126,216,142,.7)';
+}
+t1.onclick=function(){setTeach(true)};t2.onclick=function(){setTeach(false)};
+
+/* ---------- COUNTERS ---------- */
+var cio=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){
+    var el=e.target,to=+el.dataset.to,t0=null;
+    function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/1600);
+      el.textContent=Math.floor(to*(1-Math.pow(1-p,3))).toLocaleString('en-US');
+      if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);cio.unobserve(el);
+  }
+});},{threshold:.6});
+document.querySelectorAll('.cnt').forEach(function(el){cio.observe(el);});
+
+/* ---------- FEED ---------- */
+var feeds=[
+  ['+2 min','Priya taught Julia French ⇄ learned Python'],
+  ['+7 min','Marcus swapped video editing for SEO'],
+  ['+12 min','An exchange just started in Lisbon'],
+  ['+4 min','Tom traded guitar lessons for SQL basics'],
+  ['+9 min','Noor taught calligraphy ⇄ learned Figma'],
+  ['+1 min','A swap just completed in Tokyo'],
+];
+var mt=document.getElementById('mtrack');
+function feedHTML(f){return '<div class="feed"><div><div class="t">'+f[0]+'</div><div class="msg">'+f[1]+'</div></div></div>';}
+mt.innerHTML=feeds.map(feedHTML).join('')+feeds.map(feedHTML).join('');
+
+/* ---------- CTA SCROLL ---------- */
+document.querySelectorAll('.btn-g').forEach(function(b){b.onclick=function(){document.getElementById('how').scrollIntoView({behavior:'smooth'});};});
+document.querySelector('.btn-p').onclick=function(){document.getElementById('match').scrollIntoView({behavior:'smooth'});};
+</script>
+</body>
+</html>
